@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>When the Mountain Calls</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #0b0f19;
+            color: #d1d5db;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        #game-container {
+            display: flex;
+            width: 1280px;
+            height: 800px;
+            background: #111827;
+            border: 2px solid #374151;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+        }
+        #viewport-pane {
+            flex: 1;
+            background: #090d16;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        #ascii-screen, #map {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 32px;
+            line-height: 36px;
+            letter-spacing: 2px;
+            white-space: pre;
+            background: #05070c;
+            color: #e5e7eb;
+            padding: 16px;
+            border: 1px solid #1f2937;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.9);
+        }
+        #side-panel {
+            width: 440px;
+            background: #111827;
+            border-left: 2px solid #374151;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .panel-section {
+            margin-bottom: 10px;
+        }
+        h1 {
+            font-size: 20px;
+            color: #60a5fa;
+            border-bottom: 1px solid #374151;
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        h2 {
+            font-size: 13px;
+            color: #9ca3af;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+        .stat-line {
+            font-size: 13px;
+            margin-bottom: 3px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .stat-value {
+            color: #f3f4f6;
+            font-weight: bold;
+        }
+        #log-box {
+            background: #0b0f19;
+            border: 1px solid #1f2937;
+            padding: 8px;
+            height: 90px;
+            font-size: 11px;
+            line-height: 1.25;
+            overflow-y: hidden;
+            color: #9ca3af;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        .log-line {
+            margin-bottom: 2px;
+        }
+        .log-line:last-child {
+            color: #f3f4f6;
+        }
+        #controls-box {
+            font-size: 11px;
+            color: #9ca3af;
+            background: #0b0f19;
+            border: 1px solid #1f2937;
+            padding: 8px;
+        }
+        #credits {
+            font-size: 10px;
+            color: #6b7280;
+            text-align: center;
+            border-top: 1px solid #1f2937;
+            padding-top: 6px;
+            margin-top: 6px;
+        }
+        .hp-bar {
+            color: #ef4444;
+            font-weight: bold;
+        }
+        .highlight-danger {
+            background-color: #ef4444;
+            color: #ffffff !important;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="viewport-pane">
+            <div id="ascii-screen">Loading When the Mountain Calls...</div>
+        </div>
+        <div id="side-panel">
+            <div>
+                <div class="panel-section">
+                    <h1 id="panel-title">Mountain Calls</h1>
+                    <div class="stat-line"><span>Seed:</span> <span id="lbl-seed" class="stat-value">1</span></div>
+                    <div class="stat-line"><span>Region:</span> <span id="lbl-region" class="stat-value">1/9 - Base Camp</span></div>
+                </div>
+                <div class="panel-section">
+                    <h2>Quest</h2>
+                    <div id="lbl-quest" style="font-size: 13px; color: #fbbf24; margin-bottom: 6px;">Find the path to the peak.</div>
+                    <h2>Clue</h2>
+                    <div id="lbl-clue" style="font-size: 12px; color: #34d399; font-style: italic;">No clues discovered yet.</div>
+                </div>
+                <div class="panel-section">
+                    <h2>Status & Inventory</h2>
+                    <div class="stat-line"><span>HP:</span> <span id="lbl-hp" class="stat-value hp-bar">20/20</span></div>
+                    <div class="stat-line"><span>Stones:</span> <span id="lbl-stones" class="stat-value">5</span></div>
+                    <div class="stat-line"><span>Gear:</span> <span id="lbl-gear" class="stat-value" style="color: #60a5fa;">None</span></div>
+                    <div class="stat-line"><span>Turns:</span> <span id="lbl-turns" class="stat-value">0</span></div>
+                </div>
+                <div class="panel-section">
+                    <h2>Encounter Intent</h2>
+                    <div id="lbl-intent" style="font-size: 13px; color: #f87171; font-weight: bold;">None</div>
+                </div>
+                <div class="panel-section" id="tactical-options-section">
+                    <h2>Tactical Options</h2>
+                    <div style="font-size: 12px; color: #d1d5db; line-height: 1.3;">
+                        <div><strong style="color: #60a5fa;">Arrows/WASD:</strong> Sidestep</div>
+                        <div><strong style="color: #60a5fa;">Bump:</strong> Strike Adjacent</div>
+                        <div><strong style="color: #60a5fa;">F:</strong> Heavy Strike (7 DMG)</div>
+                        <div><strong style="color: #60a5fa;">B/.</strong>: Brace (Halve + Counter)</div>
+                        <div><strong style="color: #60a5fa;">T:</strong> Throw Stone (2 DMG)</div>
+                    </div>
+                </div>
+                <div class="panel-section">
+                    <h2>Action Log</h2>
+                    <div id="log-box">
+                        <div class="log-line">The mountain peak echoes with ancient wind...</div>
+                        <div class="log-line">Use arrow keys or WASD to move and explore.</div>
+                        <div class="log-line">Step onto items to pick them up.</div>
+                        <div class="log-line">Welcome, climber.</div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div id="controls-box">
+                    <strong>Controls:</strong> Arrow/WASD: Move | <strong>F</strong>: Heavy Strike | <strong>B/.</strong>: Brace | <strong>T</strong>: Throw Stone | <strong>R</strong>: Restart | <strong>N</strong>: New Seed
+                </div>
+                <div id="credits">
+                    Art: original ASCII, no external assets. Code: built with Gemini CLI for make.fun.
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="src/main.js"></script>
+</body>
+</html>
